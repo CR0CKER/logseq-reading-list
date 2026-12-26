@@ -10,6 +10,7 @@ describe('resolveInitialFilter', () => {
     ['All', 'all'],
     ['To Read', 'to-read'],
     ['Reading', 'reading'],
+    ['On Hold', 'on-hold'],
     ['Read', 'read'],
     ['Favorites', FAVORITE_FILTER],
   ])('maps the %s setting label to the %s filter', (label, expected) => {
@@ -30,6 +31,10 @@ describe('resolveInitialFilter', () => {
   it('accepts a macro argument regardless of case and surrounding whitespace', () => {
     expect(resolveInitialFilter(' Favorite ', 'All')).toBe(FAVORITE_FILTER)
     expect(resolveInitialFilter('TO-READ', 'All')).toBe('to-read')
+  })
+
+  it('accepts on-hold as a macro argument', () => {
+    expect(resolveInitialFilter('on-hold', 'All')).toBe('on-hold')
   })
 
   it('does not accept a setting label as a macro argument', () => {

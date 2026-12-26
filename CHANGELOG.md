@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **On Hold** reading status (`status:: on-hold`), with its own filter chip,
+  badge icon and choice in both default settings. It sits between Reading and
+  Read, so clicking the badge now goes To Read → Reading → On Hold → Read.
+  Versions before this one leave books with this status out of the grid.
+
 ### Changed
 
 - Bumped `vitest` `^4.1.10` → `^5.0.0` (dev-only, breaking major; #14). The

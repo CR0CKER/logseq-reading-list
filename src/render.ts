@@ -34,8 +34,17 @@ export const DEFAULT_COVER_BLOCK_TEMPLATE = `{{#coverImage}}{{coverImage}}{{/cov
 
 export const DEFAULT_GBOOKS_LINK_TEMPLATE = `{{#infoLink}}[More about this book ↗]({{infoLink}}){{/infoLink}}`
 
-export const READING_STATUSES = ['to-read', 'reading', 'read'] as const
+/** Every recognised `status::` value, in chip order. */
+export const READING_STATUSES = ['to-read', 'reading', 'on-hold', 'read'] as const
 export type ReadingStatus = (typeof READING_STATUSES)[number]
+
+/** Click-cycle order for the grid's status badge. */
+export const NEXT_STATUS: Record<ReadingStatus, ReadingStatus> = {
+  'to-read': 'reading',
+  reading: 'on-hold',
+  'on-hold': 'read',
+  read: 'to-read',
+}
 
 export interface BookView {
   /** Plain title, sanitised for a property value. */
