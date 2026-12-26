@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
 ### Added
 
 - **On Hold** reading status (`status:: on-hold`), with its own filter chip,
@@ -17,20 +19,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The Read badge uses the theme's accent color instead of a fixed green, as
   does the new On Hold badge.
+- Bumped `vitest` `^4.1.10` → `^5.0.0` (dev-only, breaking major; #14). The
+  suite runs unchanged on Node 22, which CI and the release workflow already
+  use; all 54 tests pass.
+- Bumped `softprops/action-gh-release` `v3.0.2` → `v3.0.3` in the release
+  workflow, still SHA-pinned (#15).
 
 ### Fixed
 
 - Clicking the status badge or the favorite star now also saves the change
   when the book's properties are at the very top of its page. Before, the
   grid showed the change but the page's file kept the old value.
-
-### Changed
-
-- Bumped `vitest` `^4.1.10` → `^5.0.0` (dev-only, breaking major; #14). The
-  suite runs unchanged on Node 22, which CI and the release workflow already
-  use; all 54 tests pass.
-- Bumped `softprops/action-gh-release` `v3.0.2` → `v3.0.3` in the release
-  workflow, still SHA-pinned (#15).
 
 ### Security
 

@@ -354,10 +354,9 @@ The shared property vocabulary (`category:: #Books`, `summary::`,
 `tags::`, `full-title::`, `author::`) is what makes this work: both
 plugins write the same key names and treat them as the same concept.
 
-**`status::`** can also follow KOReader. A `sync-koreader-highlights`
-release with reading-status sync updates it from the status you set on
-the reader (Reading, On hold, Finished), for books that already have a
-`status::`. It keeps its own `koreader-status::` property next to it to
+**`status::`** can also follow KOReader. `sync-koreader-highlights` 0.2.0
+or later updates it from the status you set on the reader (Reading,
+On hold, Finished), for books that already have a `status::`. It keeps its own `koreader-status::` property next to it to
 notice changes; Reading List ignores that one.
 
 **`favorite:: true`** is a future addition to that contract. Reading
