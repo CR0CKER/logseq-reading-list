@@ -3,6 +3,7 @@ import { PageEntity } from '@logseq/libs/dist/LSPlugin.user'
 import { readingListPageName } from './lib'
 import { NEXT_STATUS, READING_STATUSES, ReadingStatus } from './render'
 import { escapeHtml as esc } from './html'
+import { propertyTargets } from './propertyTargets'
 import { FAVORITE_FILTER, resolveInitialFilter } from './filters'
 
 const MACRO = ':reading-list'
@@ -216,10 +217,10 @@ function card(b: BookRow): string {
     : ''
   const next = NEXT_STATUS[b.status as ReadingStatus] || 'to-read'
   const badge = b.uuid
-    ? `<button class="lrl-status-badge lrl-badge-${b.status}" data-on-click="rlCycleStatus" data-uuid="${esc(b.uuid)}" data-status="${b.status}" title="${STATUS_LABEL[b.status] || b.status} — click to mark as ${STATUS_LABEL[next] || next}">${STATUS_ICON[b.status] || ''}</button>`
+    ? `<button class="lrl-status-badge lrl-badge-${b.status}" data-on-click="rlCycleStatus" data-uuid="${esc(b.uuid)}" data-page="${esc(b.pageName)}" data-status="${b.status}" title="${STATUS_LABEL[b.status] || b.status} — click to mark as ${STATUS_LABEL[next] || next}">${STATUS_ICON[b.status] || ''}</button>`
     : ''
   const favBadge = b.uuid
-    ? `<button class="lrl-fav-badge ${b.favorite ? 'lrl-fav-on' : 'lrl-fav-off'}" data-on-click="rlToggleFavorite" data-uuid="${esc(b.uuid)}" data-favorite="${b.favorite}" title="${b.favorite ? 'Favorite — click to unstar' : 'Click to mark as favorite'}">${b.favorite ? STAR_FILLED : STAR_OUTLINE}</button>`
+    ? `<button class="lrl-fav-badge ${b.favorite ? 'lrl-fav-on' : 'lrl-fav-off'}" data-on-click="rlToggleFavorite" data-uuid="${esc(b.uuid)}" data-page="${esc(b.pageName)}" data-favorite="${b.favorite}" title="${b.favorite ? 'Favorite — click to unstar' : 'Click to mark as favorite'}">${b.favorite ? STAR_FILLED : STAR_OUTLINE}</button>`
     : ''
   return `<div class="lrl-card" data-on-click="rlOpen" data-page="${esc(b.pageName)}" title="${esc(b.title)}">
     <div class="lrl-cover-wrap lrl-status-${b.status}">${img}<span class="lrl-cover-fallback">${esc(b.title)}</span>${favBadge}${badge}</div>
@@ -398,6 +399,14 @@ export function registerReadingListMacro(): void {
   })
 }
 
+/** The uuids to write for a badge click; see propertyTargets. */
+async function targetsFor(uuid: string, pageName: string | undefined): Promise<string[]> {
+  if (!pageName) return [uuid]
+  const page = await logseq.Editor.getPage(pageName)
+  const blocks = (await logseq.Editor.getPageBlocksTree(pageName)) ?? []
+  return propertyTargets(uuid, blocks as any[], page as { uuid: string } | null)
+}
+
 /** Model handlers wired through logseq.provideModel (merged in index.ts). */
 export const readingListModel = {
   async rlFilter(e: any) {
@@ -448,7 +457,9 @@ export const readingListModel = {
     if (!uuid) return
     const next = NEXT_STATUS[cur as ReadingStatus] || 'to-read'
     try {
-      await logseq.Editor.upsertBlockProperty(uuid, 'status', next)
+      for (const target of await targetsFor(uuid, e?.dataset?.page)) {
+        await logseq.Editor.upsertBlockProperty(target, 'status', next)
+      }
     } catch (err) {
       console.error('logseq-reading-list: failed to set status', err)
       return
@@ -460,10 +471,12 @@ export const readingListModel = {
     if (!uuid) return
     const isFav = e?.dataset?.favorite === 'true'
     try {
-      if (isFav) {
-        await logseq.Editor.removeBlockProperty(uuid, 'favorite')
-      } else {
-        await logseq.Editor.upsertBlockProperty(uuid, 'favorite', true)
+      for (const target of await targetsFor(uuid, e?.dataset?.page)) {
+        if (isFav) {
+          await logseq.Editor.removeBlockProperty(target, 'favorite')
+        } else {
+          await logseq.Editor.upsertBlockProperty(target, 'favorite', true)
+        }
       }
     } catch (err) {
       console.error('logseq-reading-list: failed to toggle favorite', err)
