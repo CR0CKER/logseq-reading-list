@@ -348,8 +348,14 @@ span:has(> .lsp-hook-ui-slot .lrl-readinglist),
 .lrl-readinglist .lrl-status-badge:hover{transform:scale(1.12);background:rgba(0,0,0,.7) !important;}
 .lrl-readinglist .lrl-badge-to-read{color:var(--ls-secondary-text-color, #9ca3af) !important;}
 .lrl-readinglist .lrl-badge-reading{color:#f59e0b !important;}
-.lrl-readinglist .lrl-badge-on-hold{color:#60a5fa !important;}
-.lrl-readinglist .lrl-badge-read{color:#22c55e !important;}
+/* The theme's accent. The badge disc is dark in every theme, so an accent
+ * meant for a light page is lightened, keeping its hue. */
+.lrl-readinglist .lrl-badge-on-hold,
+.lrl-readinglist .lrl-badge-read{color:var(--ls-link-text-color, var(--ls-active-primary-color, #60a5fa)) !important;}
+@supports (color: oklab(from red l a b)) {
+.lrl-readinglist .lrl-badge-on-hold,
+.lrl-readinglist .lrl-badge-read{color:oklab(from var(--ls-link-text-color, var(--ls-active-primary-color, #60a5fa)) max(l, 0.75) a b) !important;}
+}
 /* Favorite star, top-left of the cover. Always visible when favorited (state
  * indicator); hover-only when not (editor affordance, mirrors status badge).
  * Inline + .lrl-readinglist-scoped !important to survive Logseq's button reset. */

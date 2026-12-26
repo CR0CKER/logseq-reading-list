@@ -13,6 +13,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the badge now goes To Read → Reading → Read → On Hold.
   Versions before this one leave books with this status out of the grid.
 
+### Changed
+
+- The Read badge uses the theme's accent color instead of a fixed green, as
+  does the new On Hold badge.
+
 ### Fixed
 
 - Clicking the status badge or the favorite star now also saves the change

@@ -169,7 +169,8 @@ That macro is rendered by the plugin as:
 - **Cycling status badge** — hover a cover and a round badge appears in
   its top-right corner; click it to advance the book's status
   `to-read → reading → read → on-hold → to-read` (hollow ring → half
-  ring → check → pause bars, grey → amber → green → blue). Writes straight to the `status::`
+  ring → check → pause bars; grey, amber, then your theme's accent for
+  the last two). Writes straight to the `status::`
   property and re-renders. Hidden until hover to keep the grid clean.
 - **Favorite star** — top-left of each cover. Click to toggle
   `favorite:: true` on the book page; gold-filled when set, an outlined
