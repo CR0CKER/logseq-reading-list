@@ -159,7 +159,7 @@ That macro is rendered by the plugin as:
 - A **responsive CSS grid** of cover cards, styled with Logseq's own
   `--ls-*` colour and font variables so it matches your active theme
   exactly. Cards link straight to the book page.
-- **Status filter chips** (All / To Read / Reading / On Hold / Read / ★ Favorites),
+- **Status filter chips** (All / To Read / Reading / Read / On Hold / ★ Favorites),
   each chip carrying the same icon as the per-status hover badge it filters on.
   The chip selected when the page opens is set by the **Default Reading List
   filter** setting (`defaultFilter`); a filter argument on the macro, e.g.
@@ -168,13 +168,13 @@ That macro is rendered by the plugin as:
   reloads.
 - **Cycling status badge** — hover a cover and a round badge appears in
   its top-right corner; click it to advance the book's status
-  `to-read → reading → on-hold → read → to-read` (hollow ring → half
-  ring → pause bars → check, grey → amber → blue → green). Writes straight to the `status::`
+  `to-read → reading → read → on-hold → to-read` (hollow ring → half
+  ring → check → pause bars, grey → amber → green → blue). Writes straight to the `status::`
   property and re-renders. Hidden until hover to keep the grid clean.
 - **Favorite star** — top-left of each cover. Click to toggle
   `favorite:: true` on the book page; gold-filled when set, an outlined
   star appears on hover when unset. Favorited books are **pinned to the
-  top of every filter view** (All / To Read / Reading / On Hold / Read), so the
+  top of every filter view** (All / To Read / Reading / Read / On Hold), so the
   books you care about always lead. The dedicated **★ Favorites** chip
   narrows the grid to just favorites. The `favorite:: true` property is
   also the contract honoured by `sync-koreader-highlights`, which can
@@ -373,8 +373,8 @@ just reads whatever's there.
 | `apiKey` | *(empty)* | Optional Google Books API key for a private quota. Ignored for Open Library. |
 | `country` | `US` | Two-letter Google Books country code (required by their API). Ignored for Open Library. |
 | `saveImage` | `true` | Download covers into the graph; if off, the remote URL is used as the property value. |
-| `defaultStatus` | `to-read` | `status::` value applied to new books (`to-read` / `reading` / `on-hold` / `read`). |
-| `defaultFilter` | `All` | Filter chip selected when the Reading List opens (`All` / `To Read` / `Reading` / `On Hold` / `Read` / `Favorites`). A filter argument on the renderer macro takes precedence. |
+| `defaultStatus` | `to-read` | `status::` value applied to new books (`to-read` / `reading` / `read` / `on-hold`). |
+| `defaultFilter` | `All` | Filter chip selected when the Reading List opens (`All` / `To Read` / `Reading` / `Read` / `On Hold` / `Favorites`). A filter argument on the renderer macro takes precedence. |
 | `pageNamePrefix` | *(empty)* | Optional namespace prefix for book pages (e.g. `Books/`). |
 | `readingListPageName` | `Reading List` | Name of the page that hosts the cover grid. |
 | `bookPageTemplate` | *(Mustache)* | Property block template. |

@@ -487,7 +487,7 @@ export const readingListModel = {
 }
 
 const SEED_INTRO =
-  'Your visual reading list. Each cover links to its book page; change a page\'s `status::` to `to-read` / `reading` / `on-hold` / `read` to move it between filters.'
+  'Your visual reading list. Each cover links to its book page; change a page\'s `status::` to `to-read` / `reading` / `read` / `on-hold` to move it between filters.'
 
 export const ensureReadingListIndex = async (): Promise<void> => {
   const pageName = readingListPageName()

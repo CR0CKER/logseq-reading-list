@@ -3,7 +3,7 @@ import { NEXT_STATUS, READING_STATUSES } from '../src/render'
 
 describe('reading statuses', () => {
   it('lists the statuses in chip order', () => {
-    expect(READING_STATUSES).toEqual(['to-read', 'reading', 'on-hold', 'read'])
+    expect(READING_STATUSES).toEqual(['to-read', 'reading', 'read', 'on-hold'])
   })
 
   it('cycles through every status and back to the start', () => {
