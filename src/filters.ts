@@ -11,6 +11,7 @@ export const DEFAULT_FILTER_CHOICES: Record<string, string> = {
   'To Read': 'to-read',
   Reading: 'reading',
   Read: 'read',
+  'On Hold': 'on-hold',
   Favorites: FAVORITE_FILTER,
 }
 

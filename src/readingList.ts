@@ -1,14 +1,16 @@
 import '@logseq/libs'
 import { PageEntity } from '@logseq/libs/dist/LSPlugin.user'
 import { readingListPageName } from './lib'
-import { READING_STATUSES } from './render'
+import { NEXT_STATUS, READING_STATUSES, ReadingStatus } from './render'
 import { escapeHtml as esc } from './html'
+import { propertyTargets } from './propertyTargets'
 import { FAVORITE_FILTER, resolveInitialFilter } from './filters'
 
 const MACRO = ':reading-list'
 const STATUS_LABEL: Record<string, string> = {
   'to-read': 'To Read',
   reading: 'Reading',
+  'on-hold': 'On Hold',
   read: 'Read',
 }
 
@@ -24,21 +26,16 @@ interface BookRow {
   uuid: string
 }
 
-/** Click-cycle order for the status badge. */
-const NEXT_STATUS: Record<string, string> = {
-  'to-read': 'reading',
-  reading: 'read',
-  read: 'to-read',
-}
-
 /** Round status-badge glyphs (inline SVG, stroke/fill = currentColor so the
  *  per-status `.lrl-badge-*` colour applies). Ring = to-read, half-filled
- *  ring = reading, check = read. */
+ *  ring = reading, pause bars = on hold, check = read. */
 const STATUS_ICON: Record<string, string> = {
   'to-read':
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/></svg>',
   reading:
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg>',
+  'on-hold':
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 6v12M16 6v12"/></svg>',
   read:
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
 }
@@ -218,12 +215,12 @@ function card(b: BookRow): string {
   const img = b.imgSrc
     ? `<img class="lrl-cover" src="${esc(b.imgSrc)}" loading="lazy" alt="${esc(b.title)}" onerror="this.style.display='none';this.parentElement.classList.add('lrl-nocover')"/>`
     : ''
-  const next = NEXT_STATUS[b.status] || 'to-read'
+  const next = NEXT_STATUS[b.status as ReadingStatus] || 'to-read'
   const badge = b.uuid
-    ? `<button class="lrl-status-badge lrl-badge-${b.status}" data-on-click="rlCycleStatus" data-uuid="${esc(b.uuid)}" data-status="${b.status}" title="${STATUS_LABEL[b.status] || b.status} — click to mark as ${STATUS_LABEL[next] || next}">${STATUS_ICON[b.status] || ''}</button>`
+    ? `<button class="lrl-status-badge lrl-badge-${b.status}" data-on-click="rlCycleStatus" data-uuid="${esc(b.uuid)}" data-page="${esc(b.pageName)}" data-status="${b.status}" title="${STATUS_LABEL[b.status] || b.status} — click to mark as ${STATUS_LABEL[next] || next}">${STATUS_ICON[b.status] || ''}</button>`
     : ''
   const favBadge = b.uuid
-    ? `<button class="lrl-fav-badge ${b.favorite ? 'lrl-fav-on' : 'lrl-fav-off'}" data-on-click="rlToggleFavorite" data-uuid="${esc(b.uuid)}" data-favorite="${b.favorite}" title="${b.favorite ? 'Favorite — click to unstar' : 'Click to mark as favorite'}">${b.favorite ? STAR_FILLED : STAR_OUTLINE}</button>`
+    ? `<button class="lrl-fav-badge ${b.favorite ? 'lrl-fav-on' : 'lrl-fav-off'}" data-on-click="rlToggleFavorite" data-uuid="${esc(b.uuid)}" data-page="${esc(b.pageName)}" data-favorite="${b.favorite}" title="${b.favorite ? 'Favorite — click to unstar' : 'Click to mark as favorite'}">${b.favorite ? STAR_FILLED : STAR_OUTLINE}</button>`
     : ''
   return `<div class="lrl-card" data-on-click="rlOpen" data-page="${esc(b.pageName)}" title="${esc(b.title)}">
     <div class="lrl-cover-wrap lrl-status-${b.status}">${img}<span class="lrl-cover-fallback">${esc(b.title)}</span>${favBadge}${badge}</div>
@@ -351,7 +348,14 @@ span:has(> .lsp-hook-ui-slot .lrl-readinglist),
 .lrl-readinglist .lrl-status-badge:hover{transform:scale(1.12);background:rgba(0,0,0,.7) !important;}
 .lrl-readinglist .lrl-badge-to-read{color:var(--ls-secondary-text-color, #9ca3af) !important;}
 .lrl-readinglist .lrl-badge-reading{color:#f59e0b !important;}
-.lrl-readinglist .lrl-badge-read{color:#22c55e !important;}
+/* The theme's accent. The badge disc is dark in every theme, so an accent
+ * meant for a light page is lightened, keeping its hue. */
+.lrl-readinglist .lrl-badge-on-hold,
+.lrl-readinglist .lrl-badge-read{color:var(--ls-link-text-color, var(--ls-active-primary-color, #60a5fa)) !important;}
+@supports (color: oklab(from red l a b)) {
+.lrl-readinglist .lrl-badge-on-hold,
+.lrl-readinglist .lrl-badge-read{color:oklab(from var(--ls-link-text-color, var(--ls-active-primary-color, #60a5fa)) max(l, 0.75) a b) !important;}
+}
 /* Favorite star, top-left of the cover. Always visible when favorited (state
  * indicator); hover-only when not (editor affordance, mirrors status badge).
  * Inline + .lrl-readinglist-scoped !important to survive Logseq's button reset. */
@@ -399,6 +403,14 @@ export function registerReadingListMacro(): void {
     currentFilter = resolveInitialFilter(args[1], logseq.settings?.defaultFilter)
     await renderInto(slot)
   })
+}
+
+/** The uuids to write for a badge click; see propertyTargets. */
+async function targetsFor(uuid: string, pageName: string | undefined): Promise<string[]> {
+  if (!pageName) return [uuid]
+  const page = await logseq.Editor.getPage(pageName)
+  const blocks = (await logseq.Editor.getPageBlocksTree(pageName)) ?? []
+  return propertyTargets(uuid, blocks as any[], page as { uuid: string } | null)
 }
 
 /** Model handlers wired through logseq.provideModel (merged in index.ts). */
@@ -449,9 +461,11 @@ export const readingListModel = {
     const uuid = e?.dataset?.uuid
     const cur = e?.dataset?.status
     if (!uuid) return
-    const next = NEXT_STATUS[cur] || 'to-read'
+    const next = NEXT_STATUS[cur as ReadingStatus] || 'to-read'
     try {
-      await logseq.Editor.upsertBlockProperty(uuid, 'status', next)
+      for (const target of await targetsFor(uuid, e?.dataset?.page)) {
+        await logseq.Editor.upsertBlockProperty(target, 'status', next)
+      }
     } catch (err) {
       console.error('logseq-reading-list: failed to set status', err)
       return
@@ -463,10 +477,12 @@ export const readingListModel = {
     if (!uuid) return
     const isFav = e?.dataset?.favorite === 'true'
     try {
-      if (isFav) {
-        await logseq.Editor.removeBlockProperty(uuid, 'favorite')
-      } else {
-        await logseq.Editor.upsertBlockProperty(uuid, 'favorite', true)
+      for (const target of await targetsFor(uuid, e?.dataset?.page)) {
+        if (isFav) {
+          await logseq.Editor.removeBlockProperty(target, 'favorite')
+        } else {
+          await logseq.Editor.upsertBlockProperty(target, 'favorite', true)
+        }
       }
     } catch (err) {
       console.error('logseq-reading-list: failed to toggle favorite', err)
@@ -477,7 +493,7 @@ export const readingListModel = {
 }
 
 const SEED_INTRO =
-  'Your visual reading list. Each cover links to its book page; change a page\'s `status::` to `to-read` / `reading` / `read` to move it between filters.'
+  'Your visual reading list. Each cover links to its book page; change a page\'s `status::` to `to-read` / `reading` / `read` / `on-hold` to move it between filters.'
 
 export const ensureReadingListIndex = async (): Promise<void> => {
   const pageName = readingListPageName()
