@@ -33,6 +33,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
+- Bumped the bundled `dompurify` (via `@logseq/libs`) 3.4.14 → 3.5.1, clearing
+  seven advisories (highest: high) published since 0.5.0.
 - Refreshed the `browserslist` family in the lockfile (`browserslist` 4.28.9,
   `baseline-browser-mapping` 2.11.21, `caniuse-lite`, `electron-to-chromium`,
   `node-releases`, `update-browserslist-db`), clearing
